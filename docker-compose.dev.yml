@@ -1,0 +1,49 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    ports:
+      - "${PORT:-3000}:3000"
+    env_file:
+      - .env
+    environment:
+      RAILS_ENV: development
+      BINDING: 0.0.0.0
+      DOCKER: "1"
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+      - node_modules:/rails/node_modules
+    tty: true
+    stdin_open: true
+    command: ["bin/rails", "server", "-b", "0.0.0.0"]
+
+  css:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    command: ["bin/rails", "tailwindcss:watch"]
+
+  jobs:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    env_file:
+      - .env
+    environment:
+      RAILS_ENV: development
+      DOCKER: "1"
+    volumes:
+      - .:/rails
+      - bundle:/usr/local/bundle
+    depends_on:
+      - web
+    command: ["bundle", "exec", "rake", "solid_queue:start"]
+
+volumes:
+  bundle:
+  node_modules:

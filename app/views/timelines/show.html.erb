@@ -1,0 +1,38 @@
+<% content_for :title, "タイムライン" %>
+
+<h1 class="text-2xl font-bold mb-6">EOL タイムライン</h1>
+
+<% if @subscriptions.empty? %>
+  <p class="text-gray-500">購読中のサイクルがありません。</p>
+<% else %>
+  <link rel="stylesheet" href="https://unpkg.com/vis-timeline@7.7.3/styles/vis-timeline-graph2d.min.css">
+  <div id="eol-timeline" class="bg-white border border-gray-200 rounded" style="height: 480px;"></div>
+
+  <script type="module">
+    import { Timeline } from "https://unpkg.com/vis-timeline@7.7.3/peer/esm/vis-timeline-graph2d.min.js";
+
+    const response = await fetch("<%= timeline_path(format: :json) %>", { headers: { "Accept": "application/json" } });
+    const payload = await response.json();
+    const container = document.getElementById("eol-timeline");
+    const items = payload.items.map(it => ({
+      id: it.id,
+      content: it.content,
+      start: it.start,
+      end: it.end,
+      className: it.className
+    }));
+    new Timeline(container, items, {
+      stack: true,
+      orientation: "top",
+      zoomMin: 1000 * 60 * 60 * 24 * 30,
+      showCurrentTime: true
+    });
+  </script>
+
+  <style>
+    .vis-item.expired { background-color: #fee2e2; border-color: #ef4444; }
+    .vis-item.critical { background-color: #fef3c7; border-color: #f59e0b; }
+    .vis-item.warning { background-color: #fefce8; border-color: #eab308; }
+    .vis-item.ok { background-color: #d1fae5; border-color: #10b981; }
+  </style>
+<% end %>

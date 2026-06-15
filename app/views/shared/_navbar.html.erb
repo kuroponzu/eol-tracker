@@ -1,0 +1,22 @@
+<nav class="bg-white border-b border-gray-200">
+  <div class="container mx-auto px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-6">
+      <%= link_to "EOL Tracker", root_path, class: "font-bold text-lg" %>
+      <% if current_team %>
+        <%= link_to "ダッシュボード", root_path, class: "text-sm hover:underline" %>
+        <%= link_to "タイムライン", timeline_path, class: "text-sm hover:underline" %>
+        <%= link_to "プロダクト", products_path, class: "text-sm hover:underline" %>
+        <%= link_to "通知設定", notification_rule_path, class: "text-sm hover:underline" %>
+      <% end %>
+    </div>
+    <div class="flex items-center gap-3 text-sm">
+      <% if current_team %>
+        <span class="text-gray-500">チーム:</span>
+        <%= link_to current_team.name, team_path(current_team), class: "font-medium hover:underline" %>
+        <%= link_to "切替", teams_path, class: "text-xs text-gray-500 hover:underline" %>
+      <% end %>
+      <span class="text-gray-500"><%= current_user.email %></span>
+      <%= button_to "ログアウト", sign_out_path, method: :delete, class: "text-xs text-red-600 hover:underline", form: { class: "inline" } %>
+    </div>
+  </div>
+</nav>

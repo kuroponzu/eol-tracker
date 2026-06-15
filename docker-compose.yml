@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports:
+      - "${PORT:-3000}:80"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite3:storage/production.sqlite3
+      SOLID_QUEUE_IN_PUMA: "true"
+    volumes:
+      - app-storage:/rails/storage
+    restart: unless-stopped
+    command: ["./bin/thrust", "./bin/rails", "server"]
+
+  jobs:
+    build: .
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite3:storage/production.sqlite3
+    volumes:
+      - app-storage:/rails/storage
+    depends_on:
+      - web
+    restart: unless-stopped
+    command: ["bundle", "exec", "rake", "solid_queue:start"]
+
+volumes:
+  app-storage:

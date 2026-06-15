@@ -1,0 +1,13 @@
+<%= @team.name %> チームのみなさま
+
+<%= @product.name %> <%= @cycle.cycle %> の EOL が近づいています。
+
+  プロダクト: <%= @product.name %> (<%= @product.slug %>)
+  サイクル:   <%= @cycle.cycle %>
+  EOL 日:    <%= @eol_date %>
+  残り:      <%= @threshold_days %> 日以内
+<% if @subscription.note.present? %>
+  メモ:      <%= @subscription.note %>
+<% end %>
+
+ダッシュボード: <%= ENV.fetch("APP_HOST", "http://localhost:3000") %>

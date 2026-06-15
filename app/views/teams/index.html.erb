@@ -1,0 +1,22 @@
+<% content_for :title, "チーム" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">チーム一覧</h1>
+  <%= link_to "新規作成", new_team_path, class: "px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700" %>
+</div>
+
+<ul class="bg-white rounded border border-gray-200 divide-y">
+  <% @teams.each do |team| %>
+    <li class="flex items-center justify-between px-4 py-3">
+      <div>
+        <%= link_to team.name, team_path(team), class: "font-medium hover:underline" %>
+        <% if team.id == current_team&.id %>
+          <span class="ml-2 text-xs px-2 py-1 bg-green-100 text-green-800 rounded">アクティブ</span>
+        <% end %>
+      </div>
+      <% unless team.id == current_team&.id %>
+        <%= button_to "切り替え", switch_team_path(team), class: "text-sm text-blue-600 hover:underline", form: { class: "inline" } %>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

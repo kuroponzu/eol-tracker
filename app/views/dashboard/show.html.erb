@@ -1,0 +1,57 @@
+<% content_for :title, "ダッシュボード" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold"><%= current_team.name %> の購読中プロダクト</h1>
+  <%= link_to "プロダクトを追加", products_path, class: "px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700" %>
+</div>
+
+<% if @subscriptions.empty? %>
+  <p class="text-gray-500">まだ何も購読していません。「プロダクトを追加」から始めてください。</p>
+<% else %>
+  <table class="min-w-full bg-white border border-gray-200 rounded">
+    <thead class="bg-gray-100 text-left text-sm">
+      <tr>
+        <th class="px-4 py-2">プロダクト</th>
+        <th class="px-4 py-2">サイクル</th>
+        <th class="px-4 py-2">EOL</th>
+        <th class="px-4 py-2">残り</th>
+        <th class="px-4 py-2">メモ</th>
+        <th class="px-4 py-2"></th>
+      </tr>
+    </thead>
+    <tbody class="text-sm">
+      <% @subscriptions.each do |s| %>
+        <% cycle = s.product_cycle %>
+        <tr class="border-t">
+          <td class="px-4 py-2 font-medium"><%= link_to s.product.name, product_path(s.product.slug), class: "hover:underline" %></td>
+          <td class="px-4 py-2"><%= cycle.cycle %></td>
+          <td class="px-4 py-2">
+            <% if cycle.already_eol %>
+              <span class="text-red-600 font-semibold">EOL</span>
+            <% elsif cycle.eol_date %>
+              <%= cycle.eol_date %>
+            <% else %>
+              <span class="text-gray-400">未定</span>
+            <% end %>
+          </td>
+          <td class="px-4 py-2">
+            <% days = cycle.days_until_eol %>
+            <% if days.nil? %>
+              <span class="text-gray-400">-</span>
+            <% elsif days < 0 %>
+              <span class="text-red-600">経過</span>
+            <% else %>
+              <span class="<%= "text-red-600 font-semibold" if days <= 30 %><%= "text-yellow-700" if days > 30 && days <= 90 %>">
+                <%= days %> 日
+              </span>
+            <% end %>
+          </td>
+          <td class="px-4 py-2 text-gray-600"><%= s.note %></td>
+          <td class="px-4 py-2 text-right">
+            <%= button_to "解除", subscription_path(s), method: :delete, class: "text-xs text-red-600 hover:underline", data: { turbo_confirm: "解除しますか？" }, form: { class: "inline" } %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

@@ -1,0 +1,39 @@
+<% content_for :title, @product.name %>
+
+<h1 class="text-2xl font-bold mb-2"><%= @product.name %></h1>
+<p class="text-sm text-gray-500 mb-6"><%= @product.slug %> ・ 最終同期: <%= @product.last_synced_at&.strftime("%Y-%m-%d %H:%M") || "未同期" %></p>
+
+<table class="min-w-full bg-white border border-gray-200 rounded">
+  <thead class="bg-gray-100 text-left text-sm">
+    <tr>
+      <th class="px-4 py-2">サイクル</th>
+      <th class="px-4 py-2">リリース</th>
+      <th class="px-4 py-2">EOL</th>
+      <th class="px-4 py-2">最新</th>
+      <th class="px-4 py-2"></th>
+    </tr>
+  </thead>
+  <tbody class="text-sm">
+    <% @cycles.each do |cycle| %>
+      <tr class="border-t">
+        <td class="px-4 py-2 font-medium"><%= cycle.cycle %></td>
+        <td class="px-4 py-2"><%= cycle.release_date %></td>
+        <td class="px-4 py-2">
+          <% if cycle.already_eol %>
+            <span class="text-red-600 font-semibold">EOL</span>
+          <% else %>
+            <%= cycle.eol_date %>
+          <% end %>
+        </td>
+        <td class="px-4 py-2"><%= cycle.latest_version %></td>
+        <td class="px-4 py-2 text-right">
+          <% if @subscribed_cycle_ids.include?(cycle.id) %>
+            <span class="text-xs text-green-700">購読中</span>
+          <% else %>
+            <%= button_to "購読する", subscriptions_path(product_cycle_id: cycle.id), class: "text-xs px-2 py-1 bg-blue-600 text-white rounded hover:bg-blue-700", form: { class: "inline" } %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

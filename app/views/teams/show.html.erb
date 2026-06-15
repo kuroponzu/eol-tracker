@@ -1,0 +1,31 @@
+<% content_for :title, @team.name %>
+
+<h1 class="text-2xl font-bold mb-6"><%= @team.name %></h1>
+
+<section class="bg-white border border-gray-200 rounded p-6 mb-6 max-w-md">
+  <h2 class="text-lg font-semibold mb-3">名前</h2>
+  <%= form_with model: @team, class: "space-y-3" do |f| %>
+    <%= f.text_field :name, class: "w-full px-3 py-2 border border-gray-300 rounded" %>
+    <%= f.submit "更新", class: "px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700" %>
+  <% end %>
+</section>
+
+<section class="bg-white border border-gray-200 rounded p-6 max-w-2xl">
+  <h2 class="text-lg font-semibold mb-3">メンバー</h2>
+  <ul class="divide-y mb-4">
+    <% @memberships.each do |m| %>
+      <li class="flex items-center justify-between py-2 text-sm">
+        <span><%= m.user.email %> <span class="text-xs text-gray-500">(<%= m.role %>)</span></span>
+        <% unless m.user_id == current_user.id %>
+          <%= button_to "削除", team_membership_path(@team, m), method: :delete, class: "text-xs text-red-600 hover:underline", data: { turbo_confirm: "削除しますか？" }, form: { class: "inline" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= form_with url: team_memberships_path(@team), class: "flex gap-2" do |f| %>
+    <%= f.email_field :email, placeholder: "招待するメール（要 Google ログイン済）", class: "flex-1 px-3 py-2 border border-gray-300 rounded text-sm", required: true %>
+    <%= f.select :role, [ [ "member", "member" ], [ "admin", "admin" ] ], {}, class: "px-2 py-2 border border-gray-300 rounded text-sm" %>
+    <%= f.submit "追加", class: "px-3 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700" %>
+  <% end %>
+</section>

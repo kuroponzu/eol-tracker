@@ -1,0 +1,19 @@
+<h1>EOL 通知: <%= @product.name %> <%= @cycle.cycle %></h1>
+
+<p><%= @team.name %> チームのみなさま</p>
+
+<p>
+  <strong><%= @product.name %> <%= @cycle.cycle %></strong> の EOL が近づいています。
+</p>
+
+<table>
+  <tr><th align="left">プロダクト</th><td><%= @product.name %> (<%= @product.slug %>)</td></tr>
+  <tr><th align="left">サイクル</th><td><%= @cycle.cycle %></td></tr>
+  <tr><th align="left">EOL 日</th><td><%= @eol_date %></td></tr>
+  <tr><th align="left">残り</th><td><%= @threshold_days %> 日以内</td></tr>
+  <% if @subscription.note.present? %>
+  <tr><th align="left">メモ</th><td><%= @subscription.note %></td></tr>
+  <% end %>
+</table>
+
+<p><a href="<%= ENV.fetch("APP_HOST", "http://localhost:3000") %>">ダッシュボードを開く</a></p>

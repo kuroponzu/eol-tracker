@@ -1,0 +1,15 @@
+<div class="max-w-2xl mx-auto text-center py-20">
+  <h1 class="text-4xl font-bold mb-4">EOL Tracker</h1>
+  <p class="text-gray-600 mb-8">
+    チームで使っている OSS / ランタイム / OS の EOL を一元管理し、期限切れ前にメールで通知します。
+    データは <a class="underline" href="https://endoflife.date/" target="_blank" rel="noopener">endoflife.date</a> から同期されます。
+  </p>
+
+  <%= button_to "/auth/google_oauth2", method: :post, data: { turbo: false }, class: "inline-flex items-center gap-2 px-6 py-3 bg-blue-600 text-white font-medium rounded hover:bg-blue-700" do %>
+    Google でログイン
+  <% end %>
+
+  <% if params[:auth_error].present? %>
+    <p class="mt-4 text-sm text-red-600"><%= params[:auth_error] %></p>
+  <% end %>
+</div>
